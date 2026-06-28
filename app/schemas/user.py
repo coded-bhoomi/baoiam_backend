@@ -1,15 +1,23 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, field_validator
 
 
-class SignupRequest(BaseModel):
-    name: str
-    email: EmailStr
-    password: str
+class SendOTPRequest(BaseModel):
+    phone_number: str
+
+    @field_validator('phone_number')
+    def validate_phone(cls, v):
+        if not v.isdigit() or len(v) != 10:
+            raise ValueError('Phone number must be exactly 10 digits')
+        return v
 
 
-class LoginRequest(BaseModel):
-    email: EmailStr
-    password: str
+class VerifyOTPRequest(BaseModel):
+    phone_number: str
+    otp_code: str
+
+
+class OTPResponse(BaseModel):
+    message: str
 
 
 class TokenResponse(BaseModel):
@@ -19,8 +27,7 @@ class TokenResponse(BaseModel):
 
 class UserResponse(BaseModel):
     id: int
-    name: str
-    email: EmailStr
+    phone_number: str
 
     class Config:
         from_attributes = True
